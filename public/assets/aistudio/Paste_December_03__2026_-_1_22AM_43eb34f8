@@ -1,0 +1,585 @@
+# SENTEX AI — Master Product & Engineering Brief
+
+**Purpose:** Give this document to Google Gemini together with the complete SENTEX AI project ZIP/source folder. Treat it as the consolidated product specification and implementation brief.  
+**Product name:** SENTEX AI (verify the exact official spelling from the existing project branding/assets; do not rename it without approval).  
+**Target platform:** Windows desktop application, using the project's existing Electron/backend/frontend/PC-Agent stack wherever possible.
+
+---
+
+## 0. Instructions to Gemini Before Doing Anything
+
+You are acting as a senior software architect, Windows desktop engineer, AI systems engineer, security engineer, and QA engineer.
+
+1. First inspect the complete existing SENTEX AI project. Read the real source code, package files, build scripts, configuration, database/Firebase setup, Electron main process, backend server, Python PC Agent, WebSocket/IPC services, voice services, task execution code, authorization code, and all frontend components.
+2. Do not assume that a file exists just because it is listed below. Search the repository for the actual equivalent. The project may use different filenames or folders.
+3. Do not claim that you inspected files, ran commands, or passed tests unless you actually did so in the available workspace.
+4. Before editing, produce a concise audit: current architecture, what already works, bugs found, root cause of each bug, security risks, duplicate/unused files, and a safe implementation plan.
+5. Do not rebuild the project from scratch. Do not replace working services with mock implementations. Do not create duplicate files, duplicate agents, fake APIs, fake buttons, or placeholder success messages.
+6. Make focused changes inside the existing architecture. Preserve working functionality and data. Back up or use version control before risky modifications.
+7. If you do not have access to the source files/workspace, say so clearly and request the project ZIP. Do not pretend to inspect a project that is not available.
+8. Work in small, verifiable stages. After each stage, run relevant tests and report exactly what passed, failed, or remains untested.
+
+## 1. Product Vision
+
+SENTEX AI should become a capable, secure, personal Windows desktop AI assistant—not merely a chat window and not an unrestricted remote-control tool.
+
+A user must be able to interact in either of two equivalent ways:
+
+- **Text:** type a question or instruction.
+- **Voice:** speak naturally and give the same kind of question or instruction.
+
+Both input methods must use the same central intent/command engine, permission checks, skill registry, task planner, and result renderer. A command should not work in text mode but fail in voice mode, or vice versa, unless a capability has a documented modality limitation.
+
+The assistant should understand English, Urdu, and common Roman Urdu / Urdu-English mixed commands. Reply in the user's preferred language and allow the user to change that preference.
+
+Examples:
+- “Gold ki latest price batao.”
+- “What are today's important Pakistan and world news stories?”
+- “Mere PC ki RAM aur CPU usage check karo.”
+- “Downloads folder mein woh PDF dhoondo jisme invoice likha hai.”
+- “Open VS Code and run my project.”
+- “Create a realistic image of a sports car and show me the actual image.”
+- “Explain this screenshot error.”
+
+The AI must be helpful, calm, clear, context-aware, and emotionally considerate. It must not constantly talk without a reason or repeat filler such as “I am listening”, “I am here”, or “How can I help?” after every interaction.
+
+## 2. Strict Existing UI Preservation
+
+**This is a hard requirement. Do not redesign the current SENTEX AI interface.**
+
+Preserve the existing:
+- Main layout and spacing
+- Sidebar and navigation
+- Colors and theme
+- Buttons, icons, typography, and component styling
+- Chat interface and message layout
+- Visual Hub
+- Existing animations and transitions
+- Responsive behavior
+- Existing component positions and working user flows
+
+Do not perform a frontend rewrite, global restyling, or unrelated visual cleanup.
+
+If onboarding or a new feature screen is missing, add it as a separate, isolated route/component using the project's established design tokens and conventions. Do not alter existing screens to make room for it. The earlier preference for subtle green styling applies only to a newly added onboarding/activation screen if that screen does not already have an established design; it does not authorize changing the existing application theme. The user will provide a reference image for the circular AI visual/orb; do not invent a major redesign around it.
+
+Before and after implementation, compare screenshots of the same existing screens and report any visual differences. Existing screens should remain visually unchanged unless the user explicitly approves a change.
+
+## 3. First-Run Onboarding and Activation
+
+Create a first-run setup journey that appears only when the user has not completed setup. Save completed steps so the user is not forced to repeat them after restarting the app. Allow the user to revisit appropriate preferences later from Settings.
+
+Suggested sequence:
+
+1. **Continue with Google:** Use Firebase Authentication with Google Sign-In. Handle cancellation, network failure, expired sessions, and sign-out safely.
+2. **Preferred name:** Ask what the assistant should call the user. Save the chosen name only with the user's consent.
+3. **Optional personal reference image:** Do not title this step “Profile Picture” and do not make it mandatory. The assistant should ask whether the user wants to provide a photograph for visual personalization/reference. Include Skip, preview, replace, and delete options. Explain what is stored and why. Do not infer sensitive traits from the image.
+4. **Work and interests:** Ask what kind of work the user does and what they want SENTEX AI to help with. Make this optional and editable later.
+5. **Agent voice choice:** Let the user choose a Male Agent or Female Agent and preview the selected voice. These are voice/personality options, not claims about the AI being a human.
+6. **PC Agent pairing:** Explain the local PC connection and its permissions. Pair once using a secure local mechanism. Do not silently grant broad Windows privileges.
+7. **Permission review:** Ask separately for the permissions actually needed (microphone, camera, files, notifications, screen capture, automation, etc.). Explain the purpose of each permission. Allow Skip where possible and provide a way to revoke access.
+8. **Activate SENTEX AI:** Save the completed setup and open the existing main app. Onboarding sound effects stop at activation; ambient background music continues unless the user switches it off.
+
+Do not claim Windows or browser permissions can be enabled automatically without the operating system/user approval. The goal is a guided, low-friction setup, not bypassing consent.
+
+## 4. Background Music, UI Sound Effects, and AI Voice
+
+### 4.1 Background music
+
+The user supplied this YouTube Shorts sound as the mood/reference for the background audio:
+
+https://youtube.com/shorts/kbM0eMDlxbQ?si=etHPhRGjkoXw-0al
+
+Use the original audio only if the user supplies a usable audio file and has the right to use it. Do not scrape, rip, or bypass YouTube restrictions. If the audio file is unavailable or cannot legally be reused, create or source a properly licensed original ambient track with a similar gentle, warm, emotional, soft, pleasant atmosphere—without copying the reference melody or recording.
+
+Requirements:
+- Soft background ambience, not loud music.
+- Smooth/seamless looping with no sudden volume spikes.
+- A small, unobtrusive “Music On / Music Off” control.
+- Remember the user's music preference across restarts.
+- Continue ambient music after activation when enabled.
+- Provide volume control in Settings and respect system mute/output settings.
+- Avoid audio autoplay before the app has a valid user interaction where platform rules require it.
+
+### 4.2 Onboarding UI sound effects
+
+During onboarding only, use subtle, pleasant sounds for button selection, typing, and step transitions. Typing sounds must be very quiet, rate-limited, and non-annoying. Do not play a sound for every keystroke if it becomes distracting.
+
+At “Activate SENTEX AI”:
+- Stop onboarding click/typing/transition effects.
+- Keep background ambient music playing if enabled.
+- Do not interrupt speech with UI effects.
+
+### 4.3 Natural AI voice
+
+Use a high-quality neural Text-to-Speech provider and Speech-to-Text provider through replaceable provider adapters. Test candidate voices for clarity, natural pronunciation, latency, stability, and language support. Do not promise an exact copy of ChatGPT's voice.
+
+Voice options:
+- **Male Agent:** warm, clear, slightly deeper, natural, composed, emotionally expressive.
+- **Female Agent:** soft, clear, warm, natural, emotionally expressive.
+
+Required voice behavior:
+- Stream speech when supported, with low perceived latency.
+- Natural pauses and pronunciation.
+- Handle interruption/barge-in: the user can stop the assistant while it is speaking.
+- Use voice activity detection where appropriate.
+- Avoid talking over the user.
+- No constant unsolicited narration after activation.
+- Do not speak filler repeatedly.
+- Speak only for an intentional greeting, a meaningful response, an important user-approved alert, or an explicitly requested briefing.
+- Clearly indicate when the microphone is active. Never secretly record or continuously upload microphone audio.
+- Provide mute, voice selection, speaking speed, and voice volume controls.
+- Keep conversation context consistent between text and voice.
+
+### 4.4 AI Voice Orb / circular visual
+
+Support a circular animated voice indicator with clear states: idle, listening, processing, speaking, muted, reconnecting, and error. Keep it lightweight and accessible. Use the user's forthcoming reference image for the exact visual treatment; do not redesign other parts of the UI to match it.
+
+## 5. Text + Voice Command System
+
+Create one central command pipeline:
+
+1. Receive text or speech transcript.
+2. Detect language and understand intent.
+3. Resolve required context and missing information.
+4. Discover relevant skills from the Skill Registry.
+5. Check permission and risk level.
+6. Ask one concise clarification only when necessary.
+7. Ask explicit confirmation for sensitive/destructive actions.
+8. Execute through the correct backend/service.
+9. Return a truthful result with data, visual output, source links, and errors as applicable.
+10. Save only appropriate user-approved memory/history.
+
+Support:
+- Multi-turn conversation and follow-up questions.
+- Context-aware pronouns and references (for example, “open that file” after a file search).
+- Text and voice input switching mid-conversation.
+- Attachments: images, screenshots, PDFs, and supported documents.
+- Visible execution status for long-running tasks.
+- Stop/cancel task control.
+- Retry only when safe; avoid duplicate execution of purchases, emails, file deletions, or other non-idempotent actions.
+
+Never claim a task succeeded until the underlying service confirms success.
+
+## 6. Live Information and Internet Intelligence
+
+SENTEX AI should answer current-information questions by using real, up-to-date sources or data APIs. Build a provider-agnostic integration layer so data vendors can be changed without rewriting the app.
+
+### 6.1 News and current affairs
+
+Support user-selected categories and regions, including Pakistan, local/regional news, world news, politics, business, technology, science, entertainment, and sports.
+
+For news answers:
+- Prefer recent, credible sources.
+- Distinguish the article publication date from the date the event actually happened.
+- Show source/publisher and clickable article links.
+- Summarize rather than copying full articles.
+- Identify uncertainty and conflicting reports.
+- Do not present old stories as breaking news.
+- Allow topic and region preferences, saved searches, and optional alerts.
+
+### 6.2 Financial market and price intelligence
+
+Support, where data providers and licensing allow:
+- Gold (XAU/USD) and silver (XAG/USD)
+- Major and user-selected forex pairs
+- DXY and relevant market indices
+- Major global stock markets and individual stocks
+- Cryptocurrency (including BTC and ETH and a configurable watchlist)
+- Commodities and selected funds/ETFs
+- Economic calendar and important scheduled market events
+
+Display the symbol, instrument name, currency/unit, venue/provider when available, current or delayed status, last update timestamp, and source. Clearly label market-closed, delayed, stale, unavailable, or indicative data. Do not invent live prices. Use suitable charts when the user asks for price movement or history.
+
+Optional market tools:
+- Watchlists
+- Price/percentage alerts
+- Historical price charts and selectable time ranges
+- Market summaries
+- Technical indicators and chart explanations
+- Economic event alerts
+- Trading journal and portfolio tracking
+- Risk/reward and position-size calculators
+
+Market analysis is informational, not a guaranteed prediction. Do not place trades or send orders unless the user separately requests and explicitly authorizes a properly integrated trading connection. Never imply that analysis guarantees profit.
+
+### 6.3 Weather
+
+Support current conditions, hourly forecasts, multi-day forecasts, rain chance, temperature, feels-like temperature, humidity, wind, UV where available, and severe-weather alerts.
+
+Ask for a city or obtain location only through a clear permission flow. Show location and forecast/update time. Do not silently access precise location.
+
+### 6.4 Web search and deep research
+
+Support general web search, source comparison, research summaries, tutorials, product/service discovery, and fact-checking. Show citations/links for externally sourced claims. Clearly separate verified information, estimates, and the assistant's own reasoning. Avoid fabricated references.
+
+### 6.5 Maps and places
+
+Where useful and supported, allow place search, local service discovery, maps, routes, and travel planning. Ask for the necessary location context and permission. Do not expose a user's exact location unnecessarily.
+
+## 7. Visual Hub and Creative Tools
+
+The user expects visual results to appear as actual rendered media, not as code when they ask for an image.
+
+Support:
+- AI image generation
+- Image understanding and explanation
+- Screenshot analysis
+- Image editing where the provider supports it
+- Image history and user-controlled saving/deletion
+- Download/export of generated images
+- Visual previews inside the chat
+- Charts, diagrams, tables, maps, and other appropriate rich outputs
+
+Optional future integrations:
+- AI video generation/editing
+- AI music and original sound-effect generation
+- Presentation/slide creation
+- Design assets and icons
+
+Clearly label unavailable capabilities if a required API/provider is not configured. Never show a fake generated image or say an image was created when no image-generation service returned one.
+
+## 8. Documents, Files, and Knowledge Base
+
+Support real operations for:
+- PDF reading and summarization
+- Word/document creation and editing
+- Excel/spreadsheet analysis and generation
+- Text/Markdown files
+- File search by name and, where permitted, content
+- Document comparison and extraction
+- User-selected folders as a personal knowledge base
+- Project/file explanations
+- Export and download of generated deliverables
+
+Only index folders the user explicitly selects. Explain what is indexed and provide pause, remove, and delete controls. Respect file permissions and do not scan the entire PC by default.
+
+## 9. PC Center — Secure Local Windows Assistance
+
+The app should connect to a local Windows PC Agent for user-authorized computer tasks. This is not a public remote-access service and must not create unrestricted access to the computer.
+
+Possible capability groups (implement real functionality incrementally):
+
+### System and health
+- OS/device information
+- CPU, RAM, GPU, disk and storage monitoring
+- Battery and power information where applicable
+- Process and service inspection
+- Startup-app overview
+- System diagnostics and error explanations
+- Performance monitoring
+
+### Applications and windows
+- Search installed applications
+- Launch and close approved applications
+- List/manage windows with appropriate permissions
+- Development environment detection
+- Application install/update assistance with confirmation
+
+### Files and folders
+- Search within user-approved locations
+- Create, rename, move, and organize files/folders
+- Read supported files
+- Copy/backup selected files
+- Delete only after explicit confirmation; use recycle-bin/safe-delete behavior where feasible
+- Never access protected or private areas without an appropriate permission
+
+### Screen, audio, and peripherals
+- User-initiated screenshots/screen analysis
+- Audio output and volume controls where supported
+- Microphone/camera access only after OS permission and visible user consent
+- Display and network diagnostics
+- Clipboard access only when requested and clearly indicated
+
+### Developer tools
+- Assist with VS Code, Git, Node.js, Python, SDKs, and project builds when installed
+- Diagnose build errors
+- Run user-selected project scripts
+- Inspect logs
+- Create/modify files only in a user-approved project/workspace
+- Show the exact commands/actions before risky execution
+
+### Automation
+- User-defined workflows and scheduled jobs
+- Clear task history, pause, cancel, and emergency stop
+- No hidden persistence or covert background activity
+
+## 10. Permanent PC Agent Connection — One-Time Pairing and Recovery
+
+Fix the repeated “Connect with PC” problem. The user wants one-time setup followed by automatic reconnection, not manual reconnection every time.
+
+Lifecycle:
+1. Initial pairing from inside SENTEX AI.
+2. Generate a strong random pairing secret/token.
+3. Store secrets securely using Windows DPAPI or Windows Credential Manager (or an equivalently secure OS-backed secret store).
+4. Bind communication to a local-only channel, preferably Windows Named Pipes with ACLs, or an authenticated loopback endpoint bound only to 127.0.0.1.
+5. Start/detect the existing PC Agent without creating duplicates.
+6. Use a single-instance lock or equivalent process guard.
+7. Run a heartbeat/health check and report real status.
+8. Reconnect automatically after app/backend/agent restart or temporary interruption.
+9. Use bounded exponential backoff with jitter and avoid rapid error loops.
+10. Restore the previous pairing after Windows restart if the user enabled startup behavior.
+11. Show accurate states: Connected, Reconnecting, Offline, plus a useful reason when offline.
+12. Allow the user to disconnect, revoke pairing, or disable auto-start.
+
+Security constraints:
+- Never expose the PC Agent to the public internet.
+- Do not put pairing secrets/API keys in frontend code, renderer localStorage, logs, or URLs.
+- Use least privilege. Do not run as Administrator unless a specific approved operation truly requires it.
+- Request user consent before registering a persistent Windows startup task/service.
+- Do not bypass UAC or Windows security prompts.
+- Validate every IPC message and command server-side.
+- Use a capability allow-list, typed command schemas, timeouts, and safe error handling.
+- Prevent replay/forged requests and protect against local unauthorized processes where practical.
+- Log security-relevant actions without logging secrets or sensitive file contents.
+
+Risk and confirmation model:
+- Low risk: read-only system status and user-approved searches.
+- Medium risk: creating/moving files, changing ordinary preferences, launching applications.
+- High risk: deleting files, installing software, changing security settings, sending external data, changing startup behavior, or any financial transaction. Require explicit confirmation and show what will happen.
+
+Never execute arbitrary model-generated shell commands without validation. Prefer typed, narrowly scoped operation handlers. If shell execution is necessary for a developer task, display the command, limit the working directory, validate arguments, and require approval according to risk.
+
+## 11. Skill Registry and 10,000+ Expandable Capability Architecture
+
+The user wants thousands of discoverable capabilities without crowding the interface. Build a scalable architecture capable of registering 10,000+ real skills over time. This does **not** mean creating 10,000 fake features or claiming they already exist.
+
+Each registered skill should have:
+- Unique stable ID
+- Display name and concise description
+- Category and tags
+- Natural-language examples/triggers
+- Supported modalities (text/voice/file/image)
+- Required provider/service
+- Required permissions
+- Risk classification
+- Input/output schema
+- Execution handler reference
+- Timeout/retry policy
+- Version and availability state
+- Tests and implementation status
+
+Availability states should be honest, such as:
+- Ready
+- Needs permission
+- Needs API/provider configuration
+- Offline-only
+- Unavailable
+- Planned (not implemented)
+
+Build a discovery/routing engine that searches the registry based on user intent and context. Load only the relevant skills. Do not put thousands of buttons on the home screen.
+
+Suggested commands (natural language must work too):
+- `/help`, `/features`
+- `/pc`, `/system`, `/files`, `/apps`
+- `/news`, `/weather`, `/markets`, `/gold`, `/forex`, `/crypto`, `/stocks`
+- `/research`, `/visual`, `/image`, `/video`
+- `/documents`, `/developer`, `/automation`
+- `/memory`, `/security`, `/settings`, `/stop`
+
+`/features` should list only the actual available capabilities and show what needs configuration. Do not claim a feature is ready if there is no working execution handler.
+
+## 12. Multi-Agent Architecture
+
+Use specialized agents behind one consistent user-facing assistant. Suggested roles:
+- Main Orchestrator / Router
+- Research and Web Agent
+- News Agent
+- Market Data and Analysis Agent
+- Weather Agent
+- PC Operations Agent
+- File and Document Agent
+- Coding / Developer Agent
+- Visual / Image Agent
+- Automation / Scheduling Agent
+- Memory and Personalization Service
+
+The main orchestrator decides which specialist is relevant, shares only necessary context, applies permissions, and combines the results. Agents must not bypass central policy, authorization, or audit logging. Avoid multiple agents executing conflicting actions simultaneously.
+
+## 13. Memory and Personalization
+
+Provide user-controlled memory rather than unrestricted surveillance.
+
+- Save preferred name, language, voice, settings, and explicitly approved preferences.
+- Save project context only where useful and permitted.
+- Ask before remembering sensitive or highly personal information.
+- Allow the user to review, edit, export, and delete stored memories.
+- Explain whether data is stored locally or in Firebase/cloud services.
+- Do not infer sensitive personal attributes from photos, voice, files, or behavior.
+- Do not use a user's files or conversations to train an external model unless the user explicitly opts in and the service supports that choice.
+
+## 14. Firebase and Account Services
+
+Use Firebase Authentication for Google Sign-In if it fits the current project. Use the existing Firebase project/configuration; do not create a second Firebase app/project without approval.
+
+Potential services:
+- Firebase Authentication: account identity and session.
+- Firestore: user preferences, onboarding completion, selected configuration, and suitable metadata.
+- Firebase Storage: user-approved photos or attachments, with access rules and delete controls.
+
+Security requirements:
+- Enforce Firestore/Storage security rules.
+- Never place admin/service-account credentials in the desktop renderer or public frontend bundle.
+- Keep provider API keys and secrets on a secure backend or OS-backed secret store.
+- Handle sign-in cancellation, token refresh, account changes, network failures, and sign-out.
+- Minimize stored personal data.
+
+## 15. Automation, Alerts, and Notifications
+
+Add user-controlled automation features:
+- Reminders and scheduled tasks
+- Daily news briefing
+- Weather alerts
+- User-defined price alerts
+- Calendar/email integrations when connected by the user
+- File/project workflow automation
+- Recurring reports
+
+Show the schedule, trigger, action, and permissions before enabling an automation. Provide pause, edit, delete, run-now, and history controls. Do not send emails, messages, publish content, make purchases, or perform transactions without explicit authorization.
+
+## 16. Security, Privacy, and Reliability Center
+
+Include:
+- Permission dashboard with purpose and current status
+- Revoke permission / disconnect PC Agent
+- Microphone/camera/screen-use indicator
+- Session and connected-device information
+- Activity log for PC tasks and automations
+- Emergency Stop to cancel ongoing actions
+- Secure secret storage
+- Input validation and output sanitization
+- Rate limits and bounded retries
+- Error reporting without leaking private content
+- Clear retention/deletion controls
+
+Do not use stealth access, keylogging, hidden screen recording, covert microphone recording, credential harvesting, or unauthorized remote access.
+
+## 17. Suggested Architecture Boundaries
+
+Adapt these ideas to the actual repository. Do not force a rewrite simply to match these names.
+
+- **Renderer/UI:** presentation only; no secrets and no direct unrestricted PC access.
+- **Electron Main:** trusted desktop lifecycle, secure IPC, window management, OS integration, and app/agent orchestration.
+- **Backend/API layer:** AI provider gateway, Firebase integration, web/data providers, command orchestration, and task state.
+- **Local PC Agent:** narrowly scoped Windows operations, secure local IPC, health/heartbeat, and permission enforcement.
+- **Voice layer:** provider adapters for speech recognition and text-to-speech, audio state management, interruption handling.
+- **Skill Registry:** schemas, discovery, capability metadata, and handler routing.
+- **Data adapters:** news, markets, weather, web search, maps, image generation, and other providers.
+- **Persistence:** user settings, onboarding state, permitted memory, task history, and secure secrets in appropriate stores.
+
+Use typed contracts and versioned IPC/API messages. Keep renderer and privileged processes isolated. Validate every boundary. Ensure errors are actionable and do not produce infinite retry/authorization loops.
+
+## 18. Testing and Acceptance Criteria
+
+Do not report success until the actual tests have been run. Provide logs or exact test evidence where possible.
+
+### Existing functionality and UI
+- Existing main screens still render.
+- Existing layout, colors, sidebar, buttons, icons, typography, chat, Visual Hub, and responsive behavior are unchanged.
+- No existing feature is silently removed.
+
+### Authentication and onboarding
+- Google sign-in success/cancel/failure.
+- Onboarding progress persists across app restarts.
+- Optional image step can be skipped, replaced, and deleted.
+- Voice choice and preferences persist.
+- Permissions can be denied and later granted/revoked.
+
+### PC Agent persistence
+- First-time pairing.
+- App restart.
+- Windows restart with auto-start enabled.
+- Agent restart.
+- Backend restart.
+- Temporary connection loss and recovery.
+- Multiple connect attempts.
+- Duplicate agent process prevention.
+- Invalid/revoked credential handling.
+- Accurate Connected/Reconnecting/Offline reason.
+- Local-only binding verified; no public listener.
+
+### PC command safety and execution
+- Read-only command succeeds.
+- Approved file operation succeeds in an approved folder.
+- Destructive command asks for confirmation.
+- Denied permission blocks execution.
+- Malformed/forged IPC request is rejected.
+- Long-running task can be cancelled.
+- Failed command reports the actual reason.
+
+### Voice and sound
+- Male and Female voice selection works.
+- Speech-to-text works for supported languages.
+- Text and voice route to the same command engine.
+- User interruption stops speech.
+- No filler monologue after activation.
+- Onboarding effects stop at activation.
+- Ambient music remains on/off according to preference.
+- No microphone recording occurs without permission and visible indication.
+
+### Live information
+- News includes source and dates.
+- Market data shows timestamp and live/delayed status.
+- Weather shows location and forecast time.
+- API outages never result in invented data.
+- Search answers cite their sources.
+
+### Capability architecture
+- Skill discovery returns matching implemented handlers.
+- Unconfigured/planned capabilities are labelled honestly.
+- Permission checks are enforced by the backend, not just hidden UI buttons.
+- A skill failure does not crash the whole app.
+
+Run unit, integration, and end-to-end tests appropriate to the project. Also run build, lint, type checks, and security checks available in the repository. Record OS/Windows version and test environment when relevant.
+
+## 19. Implementation Order
+
+Do not attempt to build every feature at once. First make the current foundation reliable.
+
+**Phase 1 — Audit and stabilization**
+- Inspect project and map architecture.
+- Fix repeated PC connection, voice authorization loops, and command execution bugs.
+- Preserve existing UI and establish baseline screenshots/tests.
+
+**Phase 2 — Secure PC Agent lifecycle**
+- One-time pairing, secure persistence, single-instance startup, heartbeat, automatic recovery, status and disconnect controls.
+
+**Phase 3 — Unified AI command engine**
+- Text/voice parity, routing, Skill Registry, permissions, cancellation, error reporting, and honest feature discovery.
+
+**Phase 4 — Voice and onboarding**
+- Firebase login, saved onboarding, optional reference image, Male/Female voices, background ambience, UI sound lifecycle, Voice Orb.
+
+**Phase 5 — Live Intelligence**
+- News, web research, weather, markets, timestamps, sources, charts, watchlists and alerts.
+
+**Phase 6 — PC Center and productivity**
+- System diagnostics, files, applications, developer tools, documents and user-approved automation.
+
+**Phase 7 — Visual and creative tools**
+- Image generation/vision, screenshots, document previews, video/music integrations where configured.
+
+**Phase 8 — Expansion and hardening**
+- More skills, agents, integrations, performance, privacy review, regression tests, packaging and installer validation.
+
+## 20. Required Final Report From Gemini
+
+After each implementation stage, report:
+1. Files inspected.
+2. Bugs found and root causes.
+3. Files changed and why.
+4. Existing features preserved.
+5. New features genuinely implemented.
+6. Required API keys/providers/permissions that are not configured.
+7. Commands/tests actually executed and their results.
+8. Tests not run and why.
+9. Known limitations and next safe steps.
+
+Do not say “100% complete”, “fully secure”, or “all tests passed” without evidence. Never label a planned or mocked feature as working.
+
+---
+
+## Final Product Rule
+
+SENTEX AI should feel like one coherent personal assistant. The user can type or speak naturally; SENTEX AI understands the request, discovers the appropriate real capability, obtains the required permission, performs the task safely, and presents the result in the right format—text, voice, image, chart, map, document, or PC action.
+
+**Priority:** reliable existing app + secure one-time PC pairing + automatic recovery + natural voice + accurate live information + real feature execution + strict preservation of the existing UI.

@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sentex-bg: #020A0C;
+    --sentex-radial: #062126;
+    --sentex-card: rgba(7, 31, 35, 0.78);
+    --sentex-border: #00D8E8;
+    --sentex-accent: #00F0FF;
+    --sentex-pill: #0E4A52;
+    --sentex-ink: #FFFFFF;
+    --sentex-secondary-text: #7CC4CB;
+    --sentex-ready: #00E676;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #020A0C;
+    color: #FFFFFF;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Outfit', system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.sentex-panel {
+  background: linear-gradient(165deg, rgba(7, 31, 35, 0.86) 0%, rgba(6, 33, 38, 0.78) 100%);
+  border: 1px solid rgba(0, 216, 232, 0.34);
+  box-shadow: 0 4px 24px rgba(0, 216, 232, 0.1), inset 0 1px 0 rgba(0, 240, 255, 0.16);
+  backdrop-filter: blur(14px);
+}
+
+.sentex-panel-active {
+  background: linear-gradient(165deg, rgba(7, 31, 35, 0.92) 0%, rgba(6, 33, 38, 0.84) 100%);
+  border: 1px solid rgba(0, 216, 232, 0.72);
+  box-shadow: 0 6px 30px rgba(0, 240, 255, 0.18), inset 0 1px 0 rgba(0, 240, 255, 0.3);
+  backdrop-filter: blur(16px);
+}
+
+.sentex-grid-bg {
+  background-color: #020A0C;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -5%, rgba(6, 33, 38, 0.85), transparent 65%),
+    radial-gradient(circle at 82% 88%, rgba(0, 216, 232, 0.10), transparent 45%),
+    radial-gradient(circle at 15% 75%, rgba(14, 74, 82, 0.18), transparent 45%),
+    linear-gradient(rgba(0, 216, 232, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 216, 232, 0.09) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+@keyframes sentexCircuitFlow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sentex-circuit-trace {
+  stroke-dasharray: 6 10;
+  animation: sentexCircuitFlow 2.6s linear infinite;
+}
+
+/* Custom Teal Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(2, 10, 12, 0.92);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 216, 232, 0.35);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 240, 255, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

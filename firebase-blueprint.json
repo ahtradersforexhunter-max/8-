@@ -1,0 +1,213 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and voice/assistant preferences for SENTEX AI.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "workspaceName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "activeAssistantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "voiceGender": { "type": "string", "enum": ["male", "female"] },
+        "voiceName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "voiceSpeed": { "type": "number" },
+        "voicePitch": { "type": "number" },
+        "language": { "type": "string", "enum": ["en", "ur", "roman-ur"] },
+        "wakeWordEnabled": { "type": "boolean" },
+        "backgroundVoiceMode": { "type": "boolean" },
+        "onboardingCompleted": { "type": "boolean" },
+        "preferredName": { "type": "string", "maxLength": 80 },
+        "workSummary": { "type": "string", "maxLength": 400 },
+        "interests": { "type": "string", "maxLength": 400 },
+        "referenceImageDataUrl": { "type": "string", "maxLength": 250000 },
+        "referenceImageName": { "type": "string", "maxLength": 140 },
+        "musicEnabled": { "type": "boolean" },
+        "musicVolume": { "type": "number" },
+        "autoStartPcRuntime": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "voiceGender", "language", "createdAt", "updatedAt"]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "Long-term or short-term SENTEX memory record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "category": { "type": "string", "enum": ["personal", "preference", "project", "instruction", "work_history", "file_ref"] },
+        "tier": { "type": "string", "enum": ["long_term", "short_term"] },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "content", "category", "tier", "pinned", "createdAt", "updatedAt"]
+    },
+    "CustomAssistant": {
+      "title": "CustomAssistant",
+      "description": "User-configured AI assistant or Gemini model preset.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "providerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "modelId": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "baseUrl": { "type": "string", "maxLength": 300 },
+        "modelType": { "type": "string", "enum": ["chat", "reasoning", "vision", "coding", "voice", "image"] },
+        "isActive": { "type": "boolean" },
+        "lastTestedStatus": { "type": "string", "enum": ["untested", "connected", "error"] },
+        "encryptedApiKey": { "type": "string", "maxLength": 2000 },
+        "keyHint": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "providerName", "modelId", "modelType", "isActive", "lastTestedStatus", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Multi-turn conversation message with SENTEX.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "threadId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "assistant", "system"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "modelUsed": { "type": "string", "maxLength": 140 },
+        "source": { "type": "string", "enum": ["dashboard", "voice", "whatsapp"] },
+        "attachmentSummary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "threadId", "role", "content", "source", "createdAt"]
+    },
+    "TaskRecord": {
+      "title": "TaskRecord",
+      "description": "Automated or computer-control task tracked in Task Manager.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "command": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "actionType": { "type": "string", "enum": ["pc_control", "file_manager", "browser", "automation", "whatsapp", "research", "developer"] },
+        "status": { "type": "string", "enum": ["pending", "awaiting_approval", "running", "completed", "failed"] },
+        "requiresApproval": { "type": "boolean" },
+        "progress": { "type": "number" },
+        "outputSummary": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "command", "actionType", "status", "requiresApproval", "progress", "createdAt", "updatedAt"]
+    },
+    "AutomationFlow": {
+      "title": "AutomationFlow",
+      "description": "Scheduled or event-driven workflow in Automation Studio.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "triggerType": { "type": "string", "enum": ["schedule", "startup", "voice", "whatsapp", "manual"] },
+        "scheduleExpr": { "type": "string", "maxLength": 100 },
+        "prompt": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "triggerType", "prompt", "enabled", "createdAt", "updatedAt"]
+    },
+    "KnowledgeNote": {
+      "title": "KnowledgeNote",
+      "description": "Knowledge Hub document or note indexed for SENTEX context.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "docType": { "type": "string", "enum": ["note", "pdf", "excel", "word", "image", "web"] },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "content", "docType", "createdAt", "updatedAt"]
+    },
+    "SecurityLog": {
+      "title": "SecurityLog",
+      "description": "Audit log entry for Security Center.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "enum": ["security", "pc_control", "whatsapp", "voice", "model"] },
+        "action": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["allowed", "blocked", "approved", "executed"] },
+        "detail": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "action", "status", "createdAt"]
+    },
+    "WorkspaceSettings": {
+      "title": "WorkspaceSettings",
+      "description": "Permissions, WhatsApp integration state, and OS agent configuration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "pcControlLevel": { "type": "string", "enum": ["per_feature", "routine_auto_sensitive_approval", "full_with_confirmation"] },
+        "allowMouseKeyboard": { "type": "boolean" },
+        "allowFileManager": { "type": "boolean" },
+        "allowBrowserControl": { "type": "boolean" },
+        "allowGalleryAccess": { "type": "boolean" },
+        "allowTerminalExec": { "type": "boolean" },
+        "requireDeleteApproval": { "type": "boolean" },
+        "whatsappConnected": { "type": "boolean" },
+        "whatsappPhone": { "type": "string", "maxLength": 32 },
+        "whatsappMode": { "type": "string", "enum": ["cloud_api", "companion_bridge"] },
+        "whatsappTrustedNumbers": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 32 } },
+        "whatsappMonitoringEnabled": { "type": "boolean" },
+        "emergencyStopActive": { "type": "boolean" },
+        "appLockEnabled": { "type": "boolean" },
+        "appLockHash": { "type": "string", "maxLength": 256 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "pcControlLevel", "allowMouseKeyboard", "allowFileManager", "allowBrowserControl", "allowGalleryAccess", "allowTerminalExec", "requireDeleteApproval", "whatsappConnected", "emergencyStopActive", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and voice preferences."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "Owner-only SENTEX long-term and short-term memory entries."
+    },
+    "/users/{userId}/assistants/{assistantId}": {
+      "schema": { "$ref": "#/entities/CustomAssistant" },
+      "description": "Owner-only custom AI assistant configurations."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Owner-only multi-turn conversation messages."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskRecord" },
+      "description": "Owner-only task manager and computer control records."
+    },
+    "/users/{userId}/automations/{automationId}": {
+      "schema": { "$ref": "#/entities/AutomationFlow" },
+      "description": "Owner-only Automation Studio workflows."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/KnowledgeNote" },
+      "description": "Owner-only Knowledge Hub notes and uploaded document digests."
+    },
+    "/users/{userId}/logs/{logId}": {
+      "schema": { "$ref": "#/entities/SecurityLog" },
+      "description": "Owner-only Security Center audit log entries."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSettings" },
+      "description": "Owner-only workspace permissions and WhatsApp configuration."
+    }
+  }
+}

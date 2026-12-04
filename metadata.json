@@ -1,0 +1,6 @@
+{
+  "name": "SENTEX AI",
+  "description": "Personal AI Operating System & Command Center with Gemini Live Voice, Computer Control Engine, Memory Center, Custom Model Manager, Automation Studio, and WhatsApp Bridge.",
+  "requestFramePermissions": ["microphone", "camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
